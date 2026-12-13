@@ -1,0 +1,16 @@
+name: Validate marketplace
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check registry and pinned sources
+        run: python3 -B tooling/marketplace.py check
