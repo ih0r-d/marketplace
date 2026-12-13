@@ -1,16 +1,72 @@
 name: Validate marketplace
 
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: marketplace-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
+    name: Validate / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    steps:
+      - name: Preserve generated file line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Check registry, unit tests and pinned sources
+        run: python -B tooling/marketplace.py check
+      - name: Verify checks did not modify tracked files
+        run: git diff --exit-code HEAD --
+
+  native-e2e:
+    name: Native E2E / ${{ matrix.client }}
+    needs: validate
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - client: codex
+            package: '@openai/codex@0.172.0'
+          - client: claude
+            package: '@anthropic-ai/claude-code@2.1.112'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check registry and pinned sources
-        run: python3 -B tooling/marketplace.py check
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22.19.0'
+          package-manager-cache: false
+      - name: Install pinned client
+        env:
+          CLIENT_PACKAGE: ${{ matrix.package }}
+        run: npm install --global "$CLIENT_PACKAGE"
+      - name: Register, install, verify and uninstall plugins
+        env:
+          CLIENT: ${{ matrix.client }}
+        run: python -B tests/e2e_marketplace.py "$CLIENT"
+      - name: Verify source tree is unchanged
+        run: git diff --exit-code HEAD --
