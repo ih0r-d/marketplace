@@ -1,0 +1,49 @@
+{
+  "name": "ih0r-d",
+  "owner": {
+    "name": "ih0r-d"
+  },
+  "metadata": {
+    "description": "Engineering plugins for AI coding agents."
+  },
+  "plugins": [
+    {
+      "name": "skills",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/ih0r-d/skills.git",
+        "sha": "bce5b51bc2f37a7c60c60e5d8cd8e0ea4de968e3",
+        "path": "skills"
+      },
+      "category": "Productivity",
+      "version": "0.4.0",
+      "description": "Engineering workflows for AI coding agents.",
+      "strict": false,
+      "skills": [
+        "./software-engineering/implement",
+        "./software-engineering/prototype",
+        "./software-engineering/review-code",
+        "./software-engineering/refactor-code",
+        "./software-architecture/design-system",
+        "./software-architecture/review-architecture",
+        "./bug-fixing-and-reliability/debug",
+        "./bug-fixing-and-reliability/analyze-performance",
+        "./bug-fixing-and-reliability/analyze-incident",
+        "./testing-and-quality-assurance/test-code",
+        "./testing-and-quality-assurance/review-security",
+        "./software-delivery/maintain-build",
+        "./software-delivery/maintain-containers",
+        "./software-delivery/manage-ci-cd",
+        "./software-delivery/manage-git",
+        "./software-delivery/release-software",
+        "./software-delivery/deploy",
+        "./engineering-productivity/clarify-requirements",
+        "./engineering-productivity/write-spec",
+        "./engineering-productivity/plan-work",
+        "./engineering-productivity/bootstrap-project",
+        "./engineering-productivity/write-docs",
+        "./engineering-productivity/handoff"
+      ]
+    }
+  ]
+}

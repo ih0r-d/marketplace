@@ -1,0 +1,21 @@
+{
+  "name": "ih0r-d",
+  "interface": {
+    "displayName": "ih0r-d"
+  },
+  "plugins": [
+    {
+      "name": "skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/ih0r-d/skills.git",
+        "sha": "bce5b51bc2f37a7c60c60e5d8cd8e0ea4de968e3"
+      },
+      "category": "Productivity",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      }
+    }
+  ]
+}
